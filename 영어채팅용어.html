@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 영어 채팅 용어 마스터</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #b2c7d9; /* 메신저 배경색 느낌 */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+        .header {
+            background-color: #4a69bd;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .nav-tabs {
+            display: flex;
+            background-color: #f1f2f6;
+        }
+        .nav-tabs button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: #747d8c;
+            transition: 0.3s;
+        }
+        .nav-tabs button.active {
+            color: #4a69bd;
+            border-bottom: 3px solid #4a69bd;
+        }
+        .content-area {
+            padding: 20px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        /* 학습 탭 스타일 */
+        .slang-card {
+            background-color: #f8eff9;
+            border-left: 5px solid #9b59b6;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .slang-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .slang-meaning {
+            font-size: 0.95rem;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        .slang-example {
+            font-style: italic;
+            color: #2980b9;
+            font-size: 0.9rem;
+            background-color: #eaf2f8;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        /* 퀴즈 탭 스타일 */
+        .quiz-container {
+            display: none; /* 초기에는 숨김 */
+            text-align: center;
+        }
+        .question-box {
+            background-color: #fef9e7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            border: 2px solid #f1c40f;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .option-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option-btn:hover {
+            background-color: #2980b9;
+        }
+        #feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            height: 30px;
+        }
+        .score-display {
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        💬 중2 영어 채팅 용어 마스터
+    </div>
+    
+    <div class="nav-tabs">
+        <button id="tab-learn" class="active" onclick="showTab('learn')">📖 용어 학습</button>
+        <button id="tab-quiz" onclick="showTab('quiz')">🎮 실전 퀴즈</button>
+    </div>
+
+    <div class="content-area">
+        <div id="learn-section">
+            </div>
+
+        <div id="quiz-section" class="quiz-container">
+            <div class="score-display">점수: <span id="score">0</span>점</div>
+            <div class="question-box" id="question-text">문제가 여기에 표시됩니다.</div>
+            <div class="options-grid" id="options-area">
+                </div>
+            <div id="feedback"></div>
+            <button onclick="nextQuestion()" style="margin-top:20px; padding:10px 20px; border-radius:5px; border:none; background-color:#2ecc71; color:white; font-weight:bold; cursor:pointer; display:none;" id="next-btn">다음 문제 ➔</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. 데이터 베이스 (채팅 용어, 뜻, 예문)
+    const slangData = [
+        { slang: "BRB", meaning: "Be Right Back (곧 돌아올게)", example: "I need to go to the bathroom. BRB!" },
+        { slang: "IDK", meaning: "I Don't Know (나도 몰라)", example: "IDK what to eat for dinner tonight." },
+        { slang: "TBH", meaning: "To Be Honest (솔직히 말해서)", example: "TBH, I didn't study for the math test." },
+        { slang: "LOL", meaning: "Laugh Out Loud (크게 웃다/ㅋㅋㅋ)", example: "That joke was so funny LOL!" },
+        { slang: "TTYL", meaning: "Talk To You Later (나중에 얘기해)", example: "My mom is calling me. TTYL!" },
+        { slang: "OMG", meaning: "Oh My God (헐, 맙소사)", example: "OMG! Did you see his new haircut?" },
+        { slang: "FYI", meaning: "For Your Information (참고로 알아둬)", example: "FYI, tomorrow is a school holiday." },
+        { slang: "JK", meaning: "Just Kidding (농담이야)", example: "You look terrible today... JK! You look great." }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let quizData = [];
+
+    // 화면 로드 시 실행되는 함수
+    window.onload = () => {
+        renderLearnSection();
+        prepareQuiz();
+    };
+
+    // 탭 전환 기능
+    function showTab(tabName) {
+        document.getElementById('learn-section').style.display = tabName === 'learn' ? 'block' : 'none';
+        document.getElementById('quiz-section').style.display = tabName === 'quiz' ? 'block' : 'none';
+        
+        document.getElementById('tab-learn').classList.toggle('active', tabName === 'learn');
+        document.getElementById('tab-quiz').classList.toggle('active', tabName === 'quiz');
+
+        if (tabName === 'quiz' && currentQuestionIndex === 0) {
+            loadQuestion();
+        }
+    }
+
+    // 학습 섹션에 카드 생성
+    function renderLearnSection() {
+        const container = document.getElementById('learn-section');
+        slangData.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'slang-card';
+            card.innerHTML = `
+                <div class="slang-title">${item.slang}</div>
+                <div class="slang-meaning">${item.meaning}</div>
+                <div class="slang-example">" ${item.example} "</div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // 퀴즈 준비 (문제 섞기)
+    function prepareQuiz() {
+        quizData = [...slangData].sort(() => Math.random() - 0.5); // 문제 순서 랜덤 섞기
+    }
+
+    // 퀴즈 로드
+    function loadQuestion() {
+        if (currentQuestionIndex >= quizData.length) {
+            document.getElementById('question-text').innerHTML = `🎉 <b>퀴즈 완료!</b><br>최종 점수: ${score} / ${quizData.length * 10}`;
+            document.getElementById('options-area').innerHTML = '';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('feedback').innerText = '';
+            return;
+        }
+
+        const currentItem = quizData[currentQuestionIndex];
+        
+        // 예문에서 정답 용어를 빈칸(____)으로 가리기
+        const blankSentence = currentItem.example.replace(currentItem.slang, "____");
+        document.getElementById('question-text').innerText = `빈칸에 알맞은 말은?\n"${blankSentence}"`;
+
+        // 보기 4개 만들기 (정답 1개 + 오답 3개)
+        let options = [currentItem.slang];
+        while (options.length < 4) {
+            const randomSlang = slangData[Math.floor(Math.random() * slangData.length)].slang;
+            if (!options.includes(randomSlang)) {
+                options.push(randomSlang);
+            }
+        }
+        options.sort(() => Math.random() - 0.5); // 보기 순서 섞기
+
+        // 버튼 생성
+        const optionsArea = document.getElementById('options-area');
+        optionsArea.innerHTML = '';
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(opt, currentItem.slang, btn);
+            optionsArea.appendChild(btn);
+        });
+
+        document.getElementById('feedback').innerText = '';
+        document.getElementById('next-btn').style.display = 'none';
+    }
+
+    // 정답 확인
+    function checkAnswer(selected, correct, btnElement) {
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true); // 중복 클릭 방지
+
+        if (selected === correct) {
+            btnElement.style.backgroundColor = '#2ecc71'; // 정답 초록색
+            document.getElementById('feedback').innerText = "⭕ 정답입니다! 아주 잘했어요!";
+            document.getElementById('feedback').style.color = "#2ecc71";
+            score += 10;
+            document.getElementById('score').innerText = score;
+        } else {
+            btnElement.style.backgroundColor = '#e74c3c'; // 오답 빨간색
+            document.getElementById('feedback').innerText = `❌ 틀렸습니다. 정답은 ${correct} 입니다.`;
+            document.getElementById('feedback').style.color = "#e74c3c";
+        }
+        document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    // 다음 문제로 넘어가기
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+</script>
+
+</body>
+</html>
